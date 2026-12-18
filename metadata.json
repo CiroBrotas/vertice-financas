@@ -1,0 +1,6 @@
+{
+  "name": "Vértice Finanças",
+  "description": "Gestão completa de gastos mensais com categorias e subcategorias, cartões de crédito, faturas, orçamentos e objetivos financeiros.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
