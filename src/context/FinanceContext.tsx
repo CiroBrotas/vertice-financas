@@ -36,6 +36,27 @@ interface FinanceContextValue {
   loadSampleData: () => Promise<void>;
   seedingSample: boolean;
   authError: string | null;
+  theme: 'light' | 'dark';
+  isDark: boolean;
+  toggleTheme: () => void;
+}
+
+const THEME_STORAGE_KEY = 'vertice-theme';
+
+function getInitialTheme(): 'light' | 'dark' {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    ) {
+      return 'dark';
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'light';
 }
 
 const FinanceContext = createContext<FinanceContextValue | undefined>(undefined);
@@ -49,6 +70,22 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthKey());
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
+  const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
+
+  const isDark = theme === 'dark';
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme, isDark]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [creditCards, setCreditCards] = useState<CreditCard[]>([]);
@@ -244,6 +281,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     loadSampleData,
     seedingSample,
     authError,
+    theme,
+    isDark,
+    toggleTheme,
   };
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;

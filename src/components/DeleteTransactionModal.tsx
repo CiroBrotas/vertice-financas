@@ -102,35 +102,36 @@ export function DeleteTransactionModal({
       }
       subtitle={
         isMultiInstallment
-          ? 'Escolha se deseja apagar apenas esta parcela ou remover o parcelamento completo.'
-          : 'Esta ação remove o registro permanentemente do seu extrato.'
+          ? 'Tem certeza que deseja apagar? Escolha se deseja remover apenas esta parcela ou todo o parcelamento.'
+          : 'Tem certeza que deseja apagar este lançamento permanentemente?'
       }
       maxWidthClass="max-w-md"
+      zIndexClass="z-[60]"
     >
       <div className="space-y-5">
         {/* Selected Entry Summary */}
-        <div className="py-3 px-4 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-          <p className="text-sm font-semibold text-slate-900">
+        <div className="py-3 px-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg space-y-1">
+          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {transaction.description}
           </p>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             <span>Data {formatDateShort(transaction.date)}</span>
             <span aria-hidden="true"> · </span>
             <span>Fatura {formatMonthLabel(transaction.billingMonth)}</span>
             {transaction.installmentTotal > 1 && (
               <>
                 <span aria-hidden="true"> · </span>
-                <span className="font-mono tabular-nums font-medium text-slate-800">
+                <span className="font-mono tabular-nums font-medium text-slate-800 dark:text-slate-200">
                   Parcela {transaction.installmentNumber}/
                   {transaction.installmentTotal}
                 </span>
               </>
             )}
           </p>
-          <p className="text-sm font-bold font-mono tabular-nums text-slate-900 pt-0.5">
+          <p className="text-sm font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 pt-0.5">
             {formatCurrency(transaction.amount)}
             {isMultiInstallment && (
-              <span className="ml-2 text-xs font-normal text-slate-500">
+              <span className="ml-2 text-xs font-normal text-slate-500 dark:text-slate-400">
                 ({installmentGroup.length} parcelas somam{' '}
                 {formatCurrency(groupTotalAmount)})
               </span>
@@ -144,19 +145,19 @@ export function DeleteTransactionModal({
               type="button"
               disabled={deletingScope !== null}
               onClick={() => handleDeleteScope('single')}
-              className="w-full px-4 py-3 text-left border border-slate-200 hover:border-red-300 hover:bg-red-50/40 disabled:opacity-50 rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-3"
+              className="w-full px-4 py-3 text-left border border-slate-200 dark:border-slate-700 hover:border-red-300 dark:hover:border-rose-700 hover:bg-red-50/40 dark:hover:bg-rose-950/30 disabled:opacity-50 rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <span className="block text-sm font-semibold text-slate-900">
+                <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {deletingScope === 'single'
                     ? 'Apagando parcela...'
                     : `Apagar somente esta parcela (${transaction.installmentNumber}/${transaction.installmentTotal})`}
                 </span>
-                <span className="block text-xs text-slate-500 mt-0.5">
+                <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Mantém as demais parcelas nos outros meses intactas
                 </span>
               </div>
-              <span className="text-xs font-mono tabular-nums font-semibold text-red-700 shrink-0">
+              <span className="text-xs font-mono tabular-nums font-semibold text-red-700 dark:text-rose-400 shrink-0">
                 {formatCurrency(transaction.amount)}
               </span>
             </button>
@@ -167,15 +168,15 @@ export function DeleteTransactionModal({
                   type="button"
                   disabled={deletingScope !== null}
                   onClick={() => handleDeleteScope('from_current')}
-                  className="w-full px-4 py-3 text-left border border-slate-200 hover:border-red-300 hover:bg-red-50/40 disabled:opacity-50 rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-3"
+                  className="w-full px-4 py-3 text-left border border-slate-200 dark:border-slate-700 hover:border-red-300 dark:hover:border-rose-700 hover:bg-red-50/40 dark:hover:bg-rose-950/30 disabled:opacity-50 rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <span className="block text-sm font-semibold text-slate-900">
+                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {deletingScope === 'from_current'
                         ? 'Apagando parcelas restantes...'
                         : `Apagar desta parcela em diante (${fromCurrentInstallments.length} parcelas)`}
                     </span>
-                    <span className="block text-xs text-slate-500 mt-0.5">
+                    <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Remove da parcela {transaction.installmentNumber} até a{' '}
                       {
                         fromCurrentInstallments[
@@ -184,7 +185,7 @@ export function DeleteTransactionModal({
                       }
                     </span>
                   </div>
-                  <span className="text-xs font-mono tabular-nums font-semibold text-red-700 shrink-0">
+                  <span className="text-xs font-mono tabular-nums font-semibold text-red-700 dark:text-rose-400 shrink-0">
                     {formatCurrency(fromCurrentTotal)}
                   </span>
                 </button>
@@ -194,7 +195,7 @@ export function DeleteTransactionModal({
               type="button"
               disabled={deletingScope !== null}
               onClick={() => handleDeleteScope('all')}
-              className="w-full px-4 py-3 text-left bg-red-700 hover:bg-red-800 disabled:opacity-50 text-white rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-3"
+              className="w-full px-4 py-3 text-left bg-red-700 hover:bg-red-800 dark:bg-rose-600 dark:hover:bg-rose-500 disabled:opacity-50 text-white rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <span className="block text-sm font-semibold">
@@ -202,7 +203,7 @@ export function DeleteTransactionModal({
                     ? 'Apagando todas as parcelas...'
                     : `Apagar todas as ${installmentGroup.length} parcelas`}
                 </span>
-                <span className="block text-xs text-red-100 mt-0.5">
+                <span className="block text-xs text-red-100 dark:text-rose-100 mt-0.5">
                   Remove todo o parcelamento lançado por engano
                 </span>
               </div>
@@ -214,17 +215,17 @@ export function DeleteTransactionModal({
         ) : null}
 
         {errorMsg && (
-          <p role="alert" className="text-xs font-medium text-red-700">
+          <p role="alert" className="text-xs font-medium text-red-700 dark:text-rose-400">
             {errorMsg}
           </p>
         )}
 
-        <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+        <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
           <button
             type="button"
             disabled={deletingScope !== null}
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             Cancelar
           </button>
@@ -233,13 +234,13 @@ export function DeleteTransactionModal({
               type="button"
               disabled={deletingScope !== null}
               onClick={() => handleDeleteScope('single')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-red-700 hover:bg-red-800 dark:bg-rose-600 dark:hover:bg-rose-500 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
               <span>
                 {deletingScope === 'single'
                   ? 'Excluindo...'
-                  : 'Excluir lançamento'}
+                  : 'Sim, excluir lançamento'}
               </span>
             </button>
           )}

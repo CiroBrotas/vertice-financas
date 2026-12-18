@@ -46,6 +46,7 @@ export function OverviewView({
     setActiveSection,
     loadSampleData,
     seedingSample,
+    isDark,
   } = useFinance();
 
   const [expandedCategoryId, setExpandedCategoryId] = useState<string | null>(
@@ -227,12 +228,12 @@ export function OverviewView({
     <div className="space-y-6">
       {/* First-Time Workspace Onboarding Helper */}
       {isBrandNewWorkspace && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Suas categorias e subcategorias padrão já estão prontas
             </h2>
-            <p className="text-sm text-slate-600 max-w-2xl">
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
               Comece registrando seu primeiro lançamento mensal ou carregue um
               conjunto de dados de exemplo (cartões, parcelas, orçamentos e objetivos)
               para explorar todo o painel.
@@ -243,9 +244,9 @@ export function OverviewView({
               type="button"
               onClick={loadSampleData}
               disabled={seedingSample}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Database className="w-4 h-4 text-teal-700" aria-hidden="true" />
+              <Database className="w-4 h-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <span>
                 {seedingSample ? 'Carregando exemplo...' : 'Carregar dados de exemplo'}
               </span>
@@ -253,7 +254,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={onNewTransaction}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Primeiro lançamento</span>
@@ -263,49 +264,51 @@ export function OverviewView({
       )}
 
       {/* 4-Column Flat KPI Strip */}
-      <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
         <div className="p-6">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Receitas do mês
           </span>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-green-700">
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-green-700 dark:text-emerald-400">
             {formatCurrency(monthStats.income)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Competência {formatMonthLabel(selectedMonth)}
           </p>
         </div>
 
         <div className="p-6">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Despesas do mês
           </span>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatCurrency(monthStats.expense)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Inclui faturas de cartão do mês
           </p>
         </div>
 
         <div className="p-6">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Saldo mensal
           </span>
           <p
             className={`mt-1.5 text-2xl font-bold font-mono tabular-nums ${
-              monthStats.balance >= 0 ? 'text-teal-700' : 'text-red-700'
+              monthStats.balance >= 0
+                ? 'text-teal-700 dark:text-teal-400'
+                : 'text-red-700 dark:text-rose-400'
             }`}
           >
             {formatCurrency(monthStats.balance)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {monthStats.income > 0 ? (
               <span
                 className={
                   monthStats.balance >= 0
-                    ? 'text-green-700 font-medium'
-                    : 'text-red-700 font-medium'
+                    ? 'text-green-700 dark:text-emerald-400 font-medium'
+                    : 'text-red-700 dark:text-rose-400 font-medium'
                 }
               >
                 {monthStats.balance >= 0 ? 'Superávit' : 'Déficit'} ·{' '}
@@ -318,13 +321,13 @@ export function OverviewView({
         </div>
 
         <div className="p-6">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Faturas de cartão no mês
           </span>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatCurrency(monthStats.cardInvoice)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
             {creditCards.length > 0
               ? `${formatPercent(monthStats.limitPct)} do limite total em aberto`
               : 'Nenhum cartão cadastrado'}
@@ -335,27 +338,27 @@ export function OverviewView({
       {/* Primary Analytical Row: 6-Month Cashflow + Category/Subcategory Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* 6-Month Cashflow Chart */}
-        <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 flex flex-col">
+        <section className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col">
           <div className="flex items-start justify-between gap-4 mb-5">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Fluxo dos últimos 6 meses
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Comparativo mensal entre receitas e despesas totais
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs text-slate-600 shrink-0">
+            <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-400 shrink-0">
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="w-2.5 h-2.5 rounded-xs bg-teal-700"
+                  className="w-2.5 h-2.5 rounded-xs bg-teal-700 dark:bg-teal-500"
                   aria-hidden="true"
                 />
                 Receitas
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className="w-2.5 h-2.5 rounded-xs bg-slate-700"
+                  className="w-2.5 h-2.5 rounded-xs bg-slate-700 dark:bg-slate-400"
                   aria-hidden="true"
                 />
                 Despesas
@@ -373,16 +376,16 @@ export function OverviewView({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#E2E8F0"
+                  stroke={isDark ? '#1E293B' : '#E2E8F0'}
                 />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#64748B', fontSize: 12 }}
-                  axisLine={{ stroke: '#E2E8F0' }}
+                  tick={{ fill: isDark ? '#94A3B8' : '#64748B', fontSize: 12 }}
+                  axisLine={{ stroke: isDark ? '#1E293B' : '#E2E8F0' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: '#64748B', fontSize: 11 }}
+                  tick={{ fill: isDark ? '#94A3B8' : '#64748B', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(val: number) =>
@@ -391,14 +394,19 @@ export function OverviewView({
                   width={56}
                 />
                 <Tooltip
-                  cursor={{ fill: '#F1F5F9' }}
+                  cursor={{ fill: isDark ? '#1E293B' : '#F1F5F9' }}
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
+                    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                    border: `1px solid ${isDark ? '#334155' : '#E2E8F0'}`,
                     borderRadius: '8px',
                     fontSize: '12px',
-                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                    color: isDark ? '#F1F5F9' : '#0F172A',
+                    boxShadow: isDark
+                      ? '0 4px 12px rgba(0, 0, 0, 0.4)'
+                      : '0 4px 12px rgba(15, 23, 42, 0.08)',
                   }}
+                  labelStyle={{ color: isDark ? '#E2E8F0' : '#0F172A', fontWeight: 600 }}
+                  itemStyle={{ color: isDark ? '#CBD5E1' : '#334155' }}
                   formatter={(value: unknown, name: unknown) => [
                     formatCurrency(Number(value) || 0),
                     name === 'receitas' ? 'Receitas' : 'Despesas',
@@ -406,13 +414,13 @@ export function OverviewView({
                 />
                 <Bar
                   dataKey="receitas"
-                  fill="#0F766E"
+                  fill={isDark ? '#14B8A6' : '#0F766E'}
                   radius={[4, 4, 0, 0]}
                   maxBarSize={28}
                 />
                 <Bar
                   dataKey="despesas"
-                  fill="#334155"
+                  fill={isDark ? '#94A3B8' : '#334155'}
                   radius={[4, 4, 0, 0]}
                   maxBarSize={28}
                 />
@@ -422,20 +430,20 @@ export function OverviewView({
         </section>
 
         {/* Expense Breakdown by Category & Subcategory */}
-        <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col">
+        <section className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col">
           <div className="flex items-start justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Despesas por categoria
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Clique em uma categoria para abrir as subcategorias
               </p>
             </div>
             <button
               type="button"
               onClick={() => setActiveSection('categories')}
-              className="text-xs font-medium text-teal-700 hover:underline cursor-pointer whitespace-nowrap shrink-0"
+              className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer whitespace-nowrap shrink-0"
             >
               Gerenciar
             </button>
@@ -443,12 +451,12 @@ export function OverviewView({
 
           {categoryBreakdown.length === 0 ? (
             <div className="flex-1 flex items-center justify-center text-center py-10">
-              <p className="text-sm text-slate-500 max-w-xs">
+              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs">
                 Nenhuma despesa lançada em {formatMonthLabel(selectedMonth)}.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 overflow-y-auto max-h-[290px] pr-1">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 overflow-y-auto max-h-[290px] pr-1">
               {categoryBreakdown.map((item) => {
                 const share =
                   monthStats.expense > 0
@@ -468,30 +476,30 @@ export function OverviewView({
                       <div className="flex items-center justify-between gap-2 text-sm">
                         <div className="flex items-center gap-2 min-w-0">
                           {isExpanded ? (
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
                           ) : (
-                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
                           )}
                           <span
                             className="w-2.5 h-2.5 rounded-xs shrink-0"
                             style={{ backgroundColor: item.color }}
                             aria-hidden="true"
                           />
-                          <span className="font-medium text-slate-900 group-hover:text-teal-800 truncate">
+                          <span className="font-medium text-slate-900 dark:text-slate-100 group-hover:text-teal-800 dark:group-hover:text-teal-300 truncate">
                             {item.name}
                           </span>
                         </div>
                         <div className="flex items-center gap-2.5 shrink-0 font-mono tabular-nums">
-                          <span className="text-xs text-slate-400">
+                          <span className="text-xs text-slate-400 dark:text-slate-500">
                             {share.toFixed(0)}%
                           </span>
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100">
                             {formatCurrency(item.total)}
                           </span>
                         </div>
                       </div>
                       <div className="pl-6">
-                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full"
                             style={{
@@ -504,14 +512,14 @@ export function OverviewView({
                     </button>
 
                     {isExpanded && (
-                      <div className="mt-2.5 pl-6 space-y-1.5 border-t border-slate-100 pt-2">
+                      <div className="mt-2.5 pl-6 space-y-1.5 border-t border-slate-100 dark:border-slate-800 pt-2">
                         {item.subList.map((sub) => (
                           <div
                             key={sub.id}
-                            className="flex items-center justify-between text-xs text-slate-600"
+                            className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400"
                           >
                             <span className="truncate">{sub.name}</span>
-                            <span className="font-mono tabular-nums font-medium text-slate-800 shrink-0">
+                            <span className="font-mono tabular-nums font-medium text-slate-800 dark:text-slate-200 shrink-0">
                               {formatCurrency(sub.total)}
                             </span>
                           </div>
@@ -529,20 +537,20 @@ export function OverviewView({
       {/* Secondary Operational Row: Budgets & Goals */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Budgets Snapshot */}
-        <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6">
+        <section className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Orçamentos em destaque
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Ordenados por maior consumo no mês
               </p>
             </div>
             <button
               type="button"
               onClick={() => setActiveSection('budgets')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer whitespace-nowrap"
             >
               <span>Ver todos</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -550,7 +558,7 @@ export function OverviewView({
           </div>
 
           {budgetWatch.length === 0 ? (
-            <p className="text-sm text-slate-500 py-6">
+            <p className="text-sm text-slate-500 dark:text-slate-400 py-6">
               Nenhum orçamento definido para {formatMonthLabel(selectedMonth)}.
             </p>
           ) : (
@@ -561,17 +569,17 @@ export function OverviewView({
                 return (
                   <div key={item.id} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-slate-800 truncate">
+                      <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
                         {item.label}
                       </span>
-                      <span className="font-mono tabular-nums shrink-0 text-slate-600">
+                      <span className="font-mono tabular-nums shrink-0 text-slate-600 dark:text-slate-400">
                         <strong
                           className={
                             isOver
-                              ? 'text-red-700'
+                              ? 'text-red-700 dark:text-rose-400'
                               : isWarn
-                              ? 'text-amber-700'
-                              : 'text-slate-900'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-slate-900 dark:text-slate-100'
                           }
                         >
                           {formatCurrency(item.spent)}
@@ -579,14 +587,14 @@ export function OverviewView({
                         / {formatCurrency(item.limit)} ({formatPercent(item.pct)})
                       </span>
                     </div>
-                    <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
                           isOver
-                            ? 'bg-red-600'
+                            ? 'bg-red-600 dark:bg-rose-500'
                             : isWarn
-                            ? 'bg-amber-600'
-                            : 'bg-teal-700'
+                            ? 'bg-amber-600 dark:bg-amber-500'
+                            : 'bg-teal-700 dark:bg-teal-500'
                         }`}
                         style={{ width: `${Math.min(100, item.pct)}%` }}
                       />
@@ -599,20 +607,20 @@ export function OverviewView({
         </section>
 
         {/* Goals Snapshot */}
-        <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6">
+        <section className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Objetivos financeiros
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Progresso das metas em andamento
               </p>
             </div>
             <button
               type="button"
               onClick={() => setActiveSection('goals')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer whitespace-nowrap"
             >
               <span>Gerenciar</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -620,7 +628,7 @@ export function OverviewView({
           </div>
 
           {activeGoals.length === 0 ? (
-            <p className="text-sm text-slate-500 py-6">
+            <p className="text-sm text-slate-500 dark:text-slate-400 py-6">
               Nenhum objetivo financeiro ativo no momento.
             </p>
           ) : (
@@ -633,19 +641,19 @@ export function OverviewView({
                 return (
                   <div key={goal.id} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-slate-800 truncate">
+                      <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
                         {goal.name}
                       </span>
-                      <span className="font-mono tabular-nums shrink-0 text-slate-600">
-                        <strong className="text-slate-900">
+                      <span className="font-mono tabular-nums shrink-0 text-slate-600 dark:text-slate-400">
+                        <strong className="text-slate-900 dark:text-slate-100">
                           {formatCurrency(goal.currentAmount)}
                         </strong>{' '}
                         / {formatCurrency(goal.targetAmount)} ({formatPercent(pct)})
                       </span>
                     </div>
-                    <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-teal-700"
+                        className="h-full rounded-full bg-teal-700 dark:bg-teal-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -658,17 +666,17 @@ export function OverviewView({
       </div>
 
       {/* Recent Transactions Table */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Lançamentos recentes de {formatMonthLabel(selectedMonth)}
             </h2>
           </div>
           <button
             type="button"
             onClick={() => setActiveSection('transactions')}
-            className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer whitespace-nowrap"
           >
             <span>Ver extrato completo</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -676,14 +684,14 @@ export function OverviewView({
         </div>
 
         {recentMonthTransactions.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
             Nenhum lançamento registrado neste mês.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold text-slate-500">
+                <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 text-xs font-semibold text-slate-500 dark:text-slate-400">
                   <th className="py-2.5 px-6 whitespace-nowrap">Data</th>
                   <th className="py-2.5 px-4">Descrição</th>
                   <th className="py-2.5 px-4">Categoria / Subcategoria</th>
@@ -691,7 +699,7 @@ export function OverviewView({
                   <th className="py-2.5 px-6 text-right whitespace-nowrap">Valor</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70 text-sm">
                 {recentMonthTransactions.map((tx) => {
                   const cat = categoryMap.get(tx.categoryId);
                   const sub = cat?.subcategories.find(
@@ -705,27 +713,27 @@ export function OverviewView({
                     <tr
                       key={tx.id}
                       onClick={() => onEditTransaction(tx)}
-                      className="hover:bg-slate-50 cursor-pointer transition-colors"
+                      className="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors"
                     >
-                      <td className="py-3 px-6 font-mono tabular-nums text-xs text-slate-500 whitespace-nowrap">
+                      <td className="py-3 px-6 font-mono tabular-nums text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {formatDateShort(tx.date)}
                       </td>
-                      <td className="py-3 px-4 font-medium text-slate-900">
+                      <td className="py-3 px-4 font-medium text-slate-900 dark:text-slate-100">
                         {tx.description}
                         {tx.installmentTotal > 1 && (
-                          <span className="ml-1.5 text-xs font-mono text-slate-500">
+                          <span className="ml-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
                             ({tx.installmentNumber}/{tx.installmentTotal})
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
                         <span>{cat?.name || 'Sem categoria'}</span>
                         <span aria-hidden="true"> / </span>
-                        <span className="font-medium text-slate-800">
+                        <span className="font-medium text-slate-800 dark:text-slate-200">
                           {sub?.name || 'Sem subcategoria'}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {tx.paymentMethod === 'credit_card' && card
                           ? card.name
                           : PAYMENT_METHOD_LABELS[tx.paymentMethod]}
@@ -733,8 +741,8 @@ export function OverviewView({
                       <td
                         className={`py-3 px-6 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
                           tx.type === 'income'
-                            ? 'text-green-700'
-                            : 'text-slate-900'
+                            ? 'text-green-700 dark:text-emerald-400'
+                            : 'text-slate-900 dark:text-slate-100'
                         }`}
                       >
                         {tx.type === 'income' ? '+' : '−'}{' '}

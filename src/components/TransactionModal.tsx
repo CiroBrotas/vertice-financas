@@ -228,14 +228,14 @@ export function TransactionModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Segmented Type Selector */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
           <button
             type="button"
             onClick={() => setType('expense')}
             className={`py-2 px-3 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               type === 'expense'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Despesa
@@ -245,8 +245,8 @@ export function TransactionModal({
             onClick={() => setType('income')}
             className={`py-2 px-3 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               type === 'income'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Receita
@@ -256,7 +256,7 @@ export function TransactionModal({
         {/* Description & Amount */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
           <div className="sm:col-span-7">
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Descrição
             </label>
             <input
@@ -270,11 +270,11 @@ export function TransactionModal({
                   ? 'Ex.: Supermercado, Aluguel, Farmácia'
                   : 'Ex.: Salário, Projeto freelance'
               }
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
             />
           </div>
           <div className="sm:col-span-5">
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Valor total (R$)
             </label>
             <CurrencyInput
@@ -290,7 +290,7 @@ export function TransactionModal({
         {/* Mandatory Category + Subcategory */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Categoria
             </label>
             <select
@@ -302,7 +302,7 @@ export function TransactionModal({
                 const found = filteredCategories.find((c) => c.id === nextId);
                 setSubcategoryId(found?.subcategories[0]?.id || '');
               }}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
             >
               {filteredCategories.length === 0 && (
                 <option value="">Cadastre uma categoria primeiro</option>
@@ -316,7 +316,7 @@ export function TransactionModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Subcategoria (obrigatória)
             </label>
             <select
@@ -324,7 +324,7 @@ export function TransactionModal({
               value={subcategoryId}
               onChange={(e) => setSubcategoryId(e.target.value)}
               disabled={!selectedCategory || selectedCategory.subcategories.length === 0}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none disabled:bg-slate-50"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-800/60"
             >
               {selectedCategory?.subcategories.map((sub) => (
                 <option key={sub.id} value={sub.id}>
@@ -338,7 +338,7 @@ export function TransactionModal({
         {/* Date, Payment Method & Status */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Data
             </label>
             <input
@@ -351,12 +351,12 @@ export function TransactionModal({
                   setBillingMonth(e.target.value.slice(0, 7));
                 }
               }}
-              className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+              className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Forma de pagamento
             </label>
             <select
@@ -371,7 +371,7 @@ export function TransactionModal({
                   if (!editingTransaction) setStatus('pending');
                 }
               }}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
             >
               {(Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[])
                 .filter((m) => type === 'expense' || m !== 'credit_card')
@@ -384,13 +384,13 @@ export function TransactionModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Situação
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as TransactionStatus)}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
             >
               <option value="paid">
                 {type === 'expense' ? 'Pago' : 'Recebido'}
@@ -402,10 +402,10 @@ export function TransactionModal({
 
         {/* Credit Card Details */}
         {type === 'expense' && paymentMethod === 'credit_card' && (
-          <div className="pt-3 border-t border-slate-100 space-y-3">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Cartão de crédito
                 </label>
                 {creditCards.length > 0 ? (
@@ -413,7 +413,7 @@ export function TransactionModal({
                     required
                     value={creditCardId}
                     onChange={(e) => setCreditCardId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
                   >
                     {creditCards.map((card) => (
                       <option key={card.id} value={card.id}>
@@ -422,7 +422,7 @@ export function TransactionModal({
                     ))}
                   </select>
                 ) : (
-                  <p className="text-xs text-amber-700 py-2">
+                  <p className="text-xs text-amber-700 dark:text-amber-400 py-2">
                     Nenhum cartão cadastrado. Cadastre um cartão na aba Cartões de Crédito.
                   </p>
                 )}
@@ -430,13 +430,13 @@ export function TransactionModal({
 
               {!editingTransaction ? (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Parcelamento
                   </label>
                   <select
                     value={installments}
                     onChange={(e) => setInstallments(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
                   >
                     {Array.from({ length: 24 }, (_, idx) => idx + 1).map((n) => (
                       <option key={n} value={n}>
@@ -447,7 +447,7 @@ export function TransactionModal({
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Mês da fatura
                   </label>
                   <input
@@ -455,16 +455,16 @@ export function TransactionModal({
                     required
                     value={billingMonth}
                     onChange={(e) => setBillingMonth(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
                   />
                 </div>
               )}
             </div>
 
             {!editingTransaction && computedInvoicePreview && (
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 1ª fatura prevista:{' '}
-                <strong className="font-semibold text-slate-900">
+                <strong className="font-semibold text-slate-900 dark:text-slate-100">
                   {formatMonthLabel(computedInvoicePreview.firstMonth)}
                 </strong>{' '}
                 (fechamento dia {selectedCard?.closingDay})
@@ -484,7 +484,7 @@ export function TransactionModal({
 
         {/* Notes */}
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1.5">
+          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
             Observações (opcional)
           </label>
           <input
@@ -493,23 +493,23 @@ export function TransactionModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Detalhes adicionais, comprovante ou referência"
-            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
           />
         </div>
 
         {errorMsg && (
-          <p role="alert" className="text-xs font-medium text-red-700">
+          <p role="alert" className="text-xs font-medium text-red-700 dark:text-rose-400">
             {errorMsg}
           </p>
         )}
 
-        <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
+        <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
           <div>
             {editingTransaction && (
               <button
                 type="button"
                 onClick={() => setDeleteDialogOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-red-700 dark:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -524,14 +524,14 @@ export function TransactionModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {submitting
                 ? 'Salvando...'

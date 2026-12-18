@@ -21,6 +21,7 @@ import {
   upsertBudget,
 } from '../services/financeService';
 import { Modal } from './Modal';
+import { DeleteConfirmModal } from './DeleteConfirmModal';
 import {
   CurrencyInput,
   formatCurrencyInput,
@@ -42,7 +43,10 @@ export function BudgetsView() {
     new Set()
   );
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [budgetToDelete, setBudgetToDelete] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
 
   const expenseCategories = useMemo(
     () => categories.filter((c) => c.type === 'expense'),
@@ -96,7 +100,6 @@ export function BudgetsView() {
       .sort((a, b) => b.pct - a.pct);
   }, [monthBudgets, categoryMap, spendMaps]);
 
-  // Summary totals (counting category-level budgets first, plus standalone subcategory budgets whose parent category has no category-level budget)
   const summary = useMemo(() => {
     const catLevelIds = new Set(
       monthBudgets.filter((b) => !b.subcategoryId).map((b) => b.categoryId)
@@ -105,7 +108,7 @@ export function BudgetsView() {
     let totalSpentInPlanned = 0;
     for (const item of enrichedBudgets) {
       if (item.budget.subcategoryId && catLevelIds.has(item.budget.categoryId)) {
-        continue; // avoid double-counting subcategory cap inside an already counted parent category budget
+        continue;
       }
       totalPlanned += item.budget.limitAmount;
       totalSpentInPlanned += item.spent;
@@ -157,7 +160,6 @@ export function BudgetsView() {
       return;
     }
 
-    // Check if budget already exists for same month + category + subcategory
     const duplicate = !editingBudget
       ? monthBudgets.find(
           (b) => b.categoryId === categoryId && b.subcategoryId === subcategoryId
@@ -215,40 +217,42 @@ export function BudgetsView() {
   return (
     <div className="space-y-6">
       {/* Budget Summary Strip */}
-      <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
         <div className="p-5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Total orçado ({formatMonthLabel(selectedMonth)})
           </span>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatCurrency(summary.totalPlanned)}
           </p>
         </div>
         <div className="p-5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Realizado nas categorias orçadas
           </span>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatCurrency(summary.totalSpentInPlanned)}
           </p>
         </div>
         <div className="p-5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {summary.remaining >= 0 ? 'Margem disponível' : 'Valor excedido'}
           </span>
           <p
             className={`mt-1 text-xl font-bold font-mono tabular-nums ${
-              summary.remaining >= 0 ? 'text-green-700' : 'text-red-700'
+              summary.remaining >= 0
+                ? 'text-green-700 dark:text-emerald-400'
+                : 'text-red-700 dark:text-rose-400'
             }`}
           >
             {formatCurrency(Math.abs(summary.remaining))}
           </p>
         </div>
         <div className="p-5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Consumo geral do orçamento
           </span>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatPercent(summary.pct)}
           </p>
         </div>
@@ -257,10 +261,10 @@ export function BudgetsView() {
       {/* Actions Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Limites por categoria e subcategoria
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Clique em um orçamento de categoria para expandir os gastos detalhados por subcategoria.
           </p>
         </div>
@@ -270,7 +274,7 @@ export function BudgetsView() {
             <button
               type="button"
               onClick={handleCopyPrevious}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               <Copy className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Copiar de {formatMonthLabel(prevMonthKey).split(' ')[0]}</span>
@@ -279,7 +283,7 @@ export function BudgetsView() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Definir orçamento</span>
@@ -288,33 +292,38 @@ export function BudgetsView() {
       </div>
 
       {copyMessage && (
-        <p className="text-xs font-medium text-teal-800">{copyMessage}</p>
+        <p className="text-xs font-medium text-teal-800 dark:text-teal-300">
+          {copyMessage}
+        </p>
       )}
 
       {/* Budgets List */}
       {enrichedBudgets.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
-          <h3 className="text-base font-semibold text-slate-900">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Nenhum orçamento definido para {formatMonthLabel(selectedMonth)}
           </h3>
-          <p className="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">
+          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
             Defina tetos de gasto por categoria ou por subcategoria específica para
             acompanhar o consumo mensal em tempo real.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer"
+            className="mt-5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer"
           >
             Definir primeiro orçamento
           </button>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-200 dark:divide-slate-800">
           {enrichedBudgets.map(({ budget, cat, sub, spent, pct, remaining, status }) => {
             const isCategoryWide = !budget.subcategoryId;
             const isExpanded = expandedBudgetIds.has(budget.id);
             const barWidth = Math.min(100, pct);
+            const label = `${cat?.name || 'Categoria removida'}${
+              sub ? ` / ${sub.name}` : ''
+            }`;
 
             return (
               <div key={budget.id} className="p-5 sm:p-6">
@@ -329,7 +338,7 @@ export function BudgetsView() {
                             ? 'Ocultar subcategorias'
                             : 'Expandir subcategorias'
                         }
-                        className="mt-0.5 p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded cursor-pointer shrink-0"
+                        className="mt-0.5 p-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded cursor-pointer shrink-0"
                       >
                         {isExpanded ? (
                           <ChevronDown className="w-4 h-4" />
@@ -348,12 +357,11 @@ export function BudgetsView() {
                           style={{ backgroundColor: cat?.color || '#475569' }}
                           aria-hidden="true"
                         />
-                        <h3 className="text-sm font-semibold text-slate-900 truncate">
-                          {cat?.name || 'Categoria removida'}
-                          {sub ? ` / ${sub.name}` : ''}
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                          {label}
                         </h3>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                         {isCategoryWide
                           ? 'Orçamento da categoria inteira'
                           : 'Orçamento focado em subcategoria'}
@@ -361,10 +369,10 @@ export function BudgetsView() {
                         <span
                           className={
                             status === 'over'
-                              ? 'font-medium text-red-700'
+                              ? 'font-medium text-red-700 dark:text-rose-400'
                               : status === 'warning'
-                              ? 'font-medium text-amber-700'
-                              : 'font-medium text-green-700'
+                              ? 'font-medium text-amber-700 dark:text-amber-400'
+                              : 'font-medium text-green-700 dark:text-emerald-400'
                           }
                         >
                           {status === 'over'
@@ -379,10 +387,10 @@ export function BudgetsView() {
 
                   <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-9 sm:pl-0">
                     <div className="text-left sm:text-right font-mono tabular-nums">
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         {formatCurrency(spent)}
                       </span>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
                         {' '}
                         / {formatCurrency(budget.limitAmount)} ({formatPercent(pct)})
                       </span>
@@ -393,56 +401,35 @@ export function BudgetsView() {
                         type="button"
                         onClick={() => openEditModal(budget)}
                         aria-label="Editar orçamento"
-                        className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-md cursor-pointer"
+                        className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
 
-                      {confirmDeleteId === budget.id ? (
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              if (!user) return;
-                              await deleteBudget(user.uid, budget.id);
-                              setConfirmDeleteId(null);
-                            }}
-                            className="px-2 py-1 text-xs font-medium text-white bg-red-700 rounded-md cursor-pointer"
-                          >
-                            Excluir
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1 text-xs text-slate-600 cursor-pointer"
-                          >
-                            Não
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(budget.id)}
-                          aria-label="Excluir orçamento"
-                          className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-md cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBudgetToDelete({ id: budget.id, label })
+                        }
+                        aria-label={`Excluir orçamento ${label}`}
+                        className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/50 rounded-md cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                 </div>
 
                 {/* Progress Bar */}
                 <div className="mt-3 pl-9">
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
                         status === 'over'
-                          ? 'bg-red-600'
+                          ? 'bg-red-600 dark:bg-rose-500'
                           : status === 'warning'
-                          ? 'bg-amber-600'
-                          : 'bg-teal-700'
+                          ? 'bg-amber-600 dark:bg-amber-500'
+                          : 'bg-teal-700 dark:bg-teal-500'
                       }`}
                       style={{ width: `${barWidth}%` }}
                     />
@@ -451,11 +438,11 @@ export function BudgetsView() {
 
                 {/* Expanded Subcategory Breakdown */}
                 {isCategoryWide && isExpanded && cat && (
-                  <div className="mt-4 pl-9 pt-3 border-t border-slate-100 space-y-2">
-                    <p className="text-xs font-medium text-slate-500">
+                  <div className="mt-4 pl-9 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       Consumo por subcategoria em {formatMonthLabel(selectedMonth)}
                     </p>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {cat.subcategories.map((subItem) => {
                         const subSpent =
                           spendMaps.bySub.get(`${cat.id}::${subItem.id}`) || 0;
@@ -468,12 +455,14 @@ export function BudgetsView() {
                             key={subItem.id}
                             className="py-2 flex items-center justify-between gap-4 text-xs"
                           >
-                            <span className="text-slate-700">{subItem.name}</span>
-                            <span className="font-mono tabular-nums text-slate-700">
-                              <strong className="font-semibold text-slate-900">
+                            <span className="text-slate-700 dark:text-slate-300">
+                              {subItem.name}
+                            </span>
+                            <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                              <strong className="font-semibold text-slate-900 dark:text-slate-100">
                                 {formatCurrency(subSpent)}
                               </strong>{' '}
-                              <span className="text-slate-400">
+                              <span className="text-slate-400 dark:text-slate-500">
                                 ({shareOfLimit.toFixed(0)}% do teto)
                               </span>
                             </span>
@@ -498,7 +487,7 @@ export function BudgetsView() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Categoria de despesa
             </label>
             <select
@@ -509,7 +498,7 @@ export function BudgetsView() {
                 setCategoryId(e.target.value);
                 setSubcategoryId('');
               }}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none disabled:bg-slate-50"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-800/60"
             >
               {expenseCategories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -520,14 +509,14 @@ export function BudgetsView() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Escopo da subcategoria
             </label>
             <select
               disabled={Boolean(editingBudget) || !selectedFormCategory}
               value={subcategoryId}
               onChange={(e) => setSubcategoryId(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none disabled:bg-slate-50"
+              className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-800/60"
             >
               <option value="">Categoria inteira (todas as subcategorias)</option>
               {selectedFormCategory?.subcategories.map((sub) => (
@@ -539,7 +528,7 @@ export function BudgetsView() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Limite mensal (R$)
             </label>
             <CurrencyInput
@@ -552,29 +541,41 @@ export function BudgetsView() {
           </div>
 
           {formError && (
-            <p role="alert" className="text-xs font-medium text-red-700">
+            <p role="alert" className="text-xs font-medium text-red-700 dark:text-rose-400">
               {formError}
             </p>
           )}
 
-          <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+          <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 rounded-lg cursor-pointer"
             >
               {saving ? 'Salvando...' : 'Salvar orçamento'}
             </button>
           </div>
         </form>
       </Modal>
+
+      <DeleteConfirmModal
+        open={Boolean(budgetToDelete)}
+        onClose={() => setBudgetToDelete(null)}
+        title="Excluir orçamento mensal"
+        itemName={budgetToDelete?.label}
+        description={`O teto mensal definido para ${formatMonthLabel(selectedMonth)} será removido permanentemente.`}
+        onConfirm={async () => {
+          if (!user || !budgetToDelete) return;
+          await deleteBudget(user.uid, budgetToDelete.id);
+        }}
+      />
     </div>
   );
 }

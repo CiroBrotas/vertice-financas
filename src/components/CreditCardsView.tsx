@@ -27,6 +27,7 @@ import {
   updateCreditCard,
 } from '../services/financeService';
 import { Modal } from './Modal';
+import { DeleteConfirmModal } from './DeleteConfirmModal';
 import { DeleteTransactionModal } from './DeleteTransactionModal';
 import {
   CurrencyInput,
@@ -52,7 +53,7 @@ export function CreditCardsView({
   const [selectedCardId, setSelectedCardId] = useState<string>('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<CreditCard | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [cardToDelete, setCardToDelete] = useState<CreditCard | null>(null);
   const [payingInvoice, setPayingInvoice] = useState(false);
   const [txToDelete, setTxToDelete] = useState<Transaction | null>(null);
 
@@ -237,12 +238,6 @@ export function CreditCardsView({
     }
   };
 
-  const handleDeleteCard = async (cardId: string) => {
-    if (!user) return;
-    await deleteCreditCard(user.uid, cardId);
-    setConfirmDeleteId(null);
-  };
-
   const handlePayInvoice = async () => {
     if (!user || !activeCardStats) return;
     const pendingTxs = activeCardStats.monthTransactions.filter(
@@ -260,36 +255,36 @@ export function CreditCardsView({
   return (
     <div className="space-y-6">
       {/* Consolidated Strip */}
-      <div className="bg-white border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
         <div className="p-5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Faturas em {formatMonthLabel(selectedMonth)}
           </span>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatCurrency(consolidated.totalMonthInvoice)}
           </p>
         </div>
         <div className="p-5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Limite comprometido (faturas abertas)
           </span>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatCurrency(consolidated.totalCommitted)}
           </p>
         </div>
         <div className="p-5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Limite disponível total
           </span>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-green-700">
+          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-green-700 dark:text-emerald-400">
             {formatCurrency(consolidated.available)}
           </p>
         </div>
         <div className="p-5">
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Uso do limite consolidado
           </span>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatPercent(consolidated.utilizationPct)}
           </p>
         </div>
@@ -298,15 +293,17 @@ export function CreditCardsView({
       {/* Section Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Seus cartões</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            Seus cartões
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Selecione um cartão para detalhar a fatura mensal por categoria e subcategoria.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Novo cartão</span>
@@ -314,22 +311,22 @@ export function CreditCardsView({
       </div>
 
       {creditCards.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center">
           <CreditCardIcon
-            className="w-8 h-8 text-slate-400 mx-auto"
+            className="w-8 h-8 text-slate-400 dark:text-slate-500 mx-auto"
             aria-hidden="true"
           />
-          <h3 className="mt-3 text-base font-semibold text-slate-900">
+          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
             Nenhum cartão de crédito cadastrado
           </h3>
-          <p className="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">
+          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
             Cadastre seus cartões para controlar limite disponível, dia de fechamento,
             parcelamentos e o fechamento mensal de cada fatura.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer"
+            className="mt-5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer"
           >
             Cadastrar primeiro cartão
           </button>
@@ -359,10 +356,10 @@ export function CreditCardsView({
                       setSelectedCardId(card.id);
                     }
                   }}
-                  className={`bg-white rounded-xl border transition-colors cursor-pointer overflow-hidden ${
+                  className={`bg-white dark:bg-slate-900 rounded-xl border transition-colors cursor-pointer overflow-hidden ${
                     isSelected
-                      ? 'border-teal-700 ring-1 ring-teal-700'
-                      : 'border-slate-200 hover:border-slate-300'
+                      ? 'border-teal-700 dark:border-teal-500 ring-1 ring-teal-700 dark:ring-teal-500'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   {/* Visual Card Header */}
@@ -415,41 +412,41 @@ export function CreditCardsView({
                   {/* Card Metrics */}
                   <div className="p-5 space-y-3">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
                         Fatura de {formatMonthLabel(selectedMonth).split(' ')[0]}
                       </span>
-                      <span className="text-base font-bold font-mono tabular-nums text-slate-900">
+                      <span className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                         {formatCurrency(monthTotal)}
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
                             pct >= 85
-                              ? 'bg-red-600'
+                              ? 'bg-red-600 dark:bg-rose-500'
                               : pct >= 60
-                              ? 'bg-amber-600'
-                              : 'bg-teal-700'
+                              ? 'bg-amber-600 dark:bg-amber-500'
+                              : 'bg-teal-700 dark:bg-teal-500'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <div className="flex items-center justify-between text-xs text-slate-500 font-mono tabular-nums">
+                      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                         <span>Disponível: {formatCurrency(available)}</span>
                         <span>Limite: {formatCurrency(card.creditLimit)}</span>
                       </div>
                     </div>
 
                     <div
-                      className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2"
+                      className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
                         onClick={() => onNewCardPurchase(card.id)}
-                        className="text-xs font-medium text-teal-700 hover:text-teal-900 hover:underline cursor-pointer whitespace-nowrap"
+                        className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-900 dark:hover:text-teal-300 hover:underline cursor-pointer whitespace-nowrap"
                       >
                         + Lançar compra
                       </button>
@@ -459,37 +456,18 @@ export function CreditCardsView({
                           type="button"
                           onClick={() => openEditModal(card)}
                           aria-label={`Editar cartão ${card.name}`}
-                          className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-md cursor-pointer"
+                          className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
-                        {confirmDeleteId === card.id ? (
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteCard(card.id)}
-                              className="px-2 py-1 text-xs font-medium text-white bg-red-700 rounded-md cursor-pointer"
-                            >
-                              Excluir
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="px-2 py-1 text-xs text-slate-600 cursor-pointer"
-                            >
-                              Não
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(card.id)}
-                            aria-label={`Excluir cartão ${card.name}`}
-                            className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-md cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => setCardToDelete(card)}
+                          aria-label={`Excluir cartão ${card.name}`}
+                          className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/50 rounded-md cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -500,20 +478,20 @@ export function CreditCardsView({
 
           {/* Active Card Monthly Invoice Detail */}
           {activeCard && activeCardStats && (
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-              <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+              <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     Fatura — {activeCard.name} ({formatMonthLabel(selectedMonth)})
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     Final •••• {activeCard.lastFour} · Fechamento dia{' '}
                     {activeCard.closingDay} · Vencimento dia {activeCard.dueDay} ·{' '}
                     <span
                       className={
                         activeCardStats.monthPendingTotal > 0
-                          ? 'font-medium text-amber-700'
-                          : 'font-medium text-green-700'
+                          ? 'font-medium text-amber-700 dark:text-amber-400'
+                          : 'font-medium text-green-700 dark:text-emerald-400'
                       }
                     >
                       {activeCardStats.monthInvoiceTotal === 0
@@ -529,7 +507,7 @@ export function CreditCardsView({
                   <button
                     type="button"
                     onClick={() => onNewCardPurchase(activeCard.id)}
-                    className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                   >
                     + Nova compra
                   </button>
@@ -538,7 +516,7 @@ export function CreditCardsView({
                       type="button"
                       onClick={handlePayInvoice}
                       disabled={payingInvoice}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>
@@ -552,17 +530,17 @@ export function CreditCardsView({
               </div>
 
               {activeCardStats.monthTransactions.length === 0 ? (
-                <div className="p-8 text-center text-sm text-slate-500">
+                <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                   Nenhuma compra registrada na fatura de{' '}
                   {formatMonthLabel(selectedMonth)} para este cartão.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
                   {/* Invoice Items Table */}
                   <div className="lg:col-span-8 overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold text-slate-500">
+                        <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 text-xs font-semibold text-slate-500 dark:text-slate-400">
                           <th className="py-2.5 px-5">Compra</th>
                           <th className="py-2.5 px-4">Descrição / Subcategoria</th>
                           <th className="py-2.5 px-4 text-right">Parcela</th>
@@ -570,7 +548,7 @@ export function CreditCardsView({
                           <th className="py-2.5 px-4 text-right">Ações</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-sm">
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70 text-sm">
                         {activeCardStats.monthTransactions.map((tx) => {
                           const cat = categoryMap.get(tx.categoryId);
                           const sub = cat?.subcategories.find(
@@ -580,33 +558,33 @@ export function CreditCardsView({
                             <tr
                               key={tx.id}
                               onClick={() => onEditTransaction(tx)}
-                              className="hover:bg-slate-50 cursor-pointer transition-colors"
+                              className="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors"
                             >
-                              <td className="py-3 px-5 font-mono tabular-nums text-xs text-slate-500 whitespace-nowrap">
+                              <td className="py-3 px-5 font-mono tabular-nums text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                                 {formatDateShort(tx.date)}
                               </td>
                               <td className="py-3 px-4">
-                                <p className="font-medium text-slate-900">
+                                <p className="font-medium text-slate-900 dark:text-slate-100">
                                   {tx.description}
                                 </p>
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
                                   {cat?.name || 'Sem categoria'} /{' '}
                                   {sub?.name || 'Sem subcategoria'} ·{' '}
                                   <span
                                     className={
                                       tx.status === 'paid'
-                                        ? 'text-green-700'
-                                        : 'text-amber-700'
+                                        ? 'text-green-700 dark:text-emerald-400'
+                                        : 'text-amber-700 dark:text-amber-400'
                                     }
                                   >
                                     {tx.status === 'paid' ? 'Pago' : 'Em aberto'}
                                   </span>
                                 </p>
                               </td>
-                              <td className="py-3 px-4 text-right font-mono tabular-nums text-xs text-slate-500 whitespace-nowrap">
+                              <td className="py-3 px-4 text-right font-mono tabular-nums text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                                 {tx.installmentNumber}/{tx.installmentTotal}
                               </td>
-                              <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                              <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                                 {formatCurrency(tx.amount)}
                               </td>
                               <td
@@ -617,7 +595,7 @@ export function CreditCardsView({
                                   type="button"
                                   onClick={() => setTxToDelete(tx)}
                                   aria-label={`Excluir ${tx.description}`}
-                                  className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                                  className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/50 rounded-md transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -631,7 +609,7 @@ export function CreditCardsView({
 
                   {/* Invoice Subcategory Breakdown */}
                   <div className="lg:col-span-4 p-5 space-y-4">
-                    <h4 className="text-xs font-semibold text-slate-500">
+                    <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                       Distribuição por categoria / subcategoria
                     </h4>
                     <div className="space-y-3">
@@ -643,14 +621,14 @@ export function CreditCardsView({
                         return (
                           <div key={item.name} className="space-y-1">
                             <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="text-slate-700 truncate">
+                              <span className="text-slate-700 dark:text-slate-300 truncate">
                                 {item.name}
                               </span>
-                              <span className="font-mono tabular-nums font-medium text-slate-900 shrink-0">
+                              <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100 shrink-0">
                                 {formatCurrency(item.amount)}
                               </span>
                             </div>
-                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                               <div
                                 className="h-full rounded-full"
                                 style={{
@@ -681,7 +659,7 @@ export function CreditCardsView({
         <form onSubmit={handleSaveCard} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
             <div className="sm:col-span-8">
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Nome do cartão
               </label>
               <input
@@ -691,11 +669,11 @@ export function CreditCardsView({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex.: Nubank Ultravioleta, Itaú Black"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-4">
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 4 últimos dígitos
               </label>
               <input
@@ -706,20 +684,20 @@ export function CreditCardsView({
                 value={lastFour}
                 onChange={(e) => setLastFour(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 placeholder="4829"
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Bandeira
               </label>
               <select
                 value={brand}
                 onChange={(e) => setBrand(e.target.value as CardBrand)}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
               >
                 {BRANDS.map((b) => (
                   <option key={b} value={b}>
@@ -729,7 +707,7 @@ export function CreditCardsView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Limite total (R$)
               </label>
               <CurrencyInput
@@ -744,7 +722,7 @@ export function CreditCardsView({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Dia de fechamento (1–31)
               </label>
               <input
@@ -754,11 +732,11 @@ export function CreditCardsView({
                 required
                 value={closingDay}
                 onChange={(e) => setClosingDay(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Dia de vencimento (1–31)
               </label>
               <input
@@ -768,13 +746,13 @@ export function CreditCardsView({
                 required
                 value={dueDay}
                 onChange={(e) => setDueDay(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg focus:border-teal-700 focus:outline-none"
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-2">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
               Visual do cartão
             </label>
             <div className="grid grid-cols-5 gap-2">
@@ -787,8 +765,8 @@ export function CreditCardsView({
                     CARD_THEME_STYLES[t].bg
                   } ${
                     theme === t
-                      ? 'ring-2 ring-offset-2 ring-teal-700 border-transparent'
-                      : 'border-slate-300 opacity-85 hover:opacity-100'
+                      ? 'ring-2 ring-offset-2 ring-teal-700 dark:ring-teal-400 dark:ring-offset-slate-900 border-transparent'
+                      : 'border-slate-300 dark:border-slate-700 opacity-85 hover:opacity-100'
                   }`}
                 >
                   {CARD_THEME_STYLES[t].label}
@@ -798,29 +776,45 @@ export function CreditCardsView({
           </div>
 
           {formError && (
-            <p role="alert" className="text-xs font-medium text-red-700">
+            <p role="alert" className="text-xs font-medium text-red-700 dark:text-rose-400">
               {formError}
             </p>
           )}
 
-          <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+          <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-50 rounded-lg cursor-pointer"
             >
               {saving ? 'Salvando...' : editingCard ? 'Salvar cartão' : 'Cadastrar cartão'}
             </button>
           </div>
         </form>
       </Modal>
+
+      <DeleteConfirmModal
+        open={Boolean(cardToDelete)}
+        onClose={() => setCardToDelete(null)}
+        title="Excluir cartão de crédito"
+        itemName={
+          cardToDelete
+            ? `${cardToDelete.name} (•••• ${cardToDelete.lastFour})`
+            : undefined
+        }
+        description="O cartão será removido da lista de cartões. Os lançamentos já registrados continuam salvos no seu extrato."
+        onConfirm={async () => {
+          if (!user || !cardToDelete) return;
+          await deleteCreditCard(user.uid, cardToDelete.id);
+        }}
+      />
 
       <DeleteTransactionModal
         transaction={txToDelete}
